@@ -12,3 +12,6 @@ wheels/
 # Tools
 .ruff_cache/
 .pytest_cache/
+
+# do not upload to GitHub
+作业要求.md
