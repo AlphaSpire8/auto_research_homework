@@ -1,0 +1,239 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=16pt,footskip=30pt]{geometry}
+\input{style.tex}
+\usepackage{fix-cm}
+\usepackage{array,tabularx,booktabs,amsmath,amssymb,fancyhdr}
+\usepackage[unicode,colorlinks=true,linkcolor=Teal,urlcolor=Teal,bookmarksopen=true]{hyperref}
+\hypersetup{pdftitle={单细胞扰动响应预测中的评估参照与泛化能力},pdfauthor={樊沛山},pdfsubject={人工智能与科学研究 · 课程研究报告}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\sz{9.2}{12}\color{Teal}人工智能与科学研究\enspace / \enspace 课程研究报告}
+\fancyhead[R]{\sffamily\sz{9.2}{12}\color{Muted}单细胞扰动响应预测}
+\fancyfoot[L]{\sffamily\sz{9}{11}\color{Muted}樊沛山\enspace / \enspace 人工智能学院}
+\fancyfoot[R]{\sffamily\sz{9.4}{11}\bfseries\color{Teal}\thepage\enspace \color{Muted}/\enspace \pageref*{lastpage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height .55pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height .45pt\hfill}\vskip 7pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.6pt}
+\setlength{\tabcolsep}{5pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\bodyfont}{\sz{11.2}{19.3}\color{Body}}
+\newcommand{\labeltext}[1]{\leavevmode{\sffamily\bfseries\color{Teal}#1}}
+\newcommand{\boldtext}[1]{\leavevmode{\sffamily\bfseries\color{Ink}#1}}
+\newcommand{\refn}[1]{\nobreak\hspace{.08em}\textsuperscript{\sffamily\bfseries\hyperlink{bib#1}{[#1]}}}
+\newcommand{\chapterhead}[3]{%
+  \pdfbookmark[1]{#2}{part\thepage}%
+  {\sffamily\bfseries\sz{10.5}{14}\color{Teal}#1\enspace /\enspace #2\par}
+  \vspace{1pt}{\sffamily\bfseries\sz{20}{25}\color{Ink}#3\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{5pt}{\sffamily\bfseries\sz{13}{17}\color{Ink}#1\par}\nopagebreak\vspace{-1.8pt}}
+\newcommand{\smallnote}[1]{\par{\sffamily\color{Muted}\sz{9.3}{14.5}#1\par}}
+\newcommand{\capline}[2]{\par{\sffamily\sz{9.6}{15}\labeltext{#1}\quad\color{Muted}#2\par}}
+\newcommand{\band}[2]{\par\begingroup\setlength{\fboxsep}{11pt}%
+  \noindent\colorbox{Mint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\sz{10.8}{17.6}\color{Ink}\labeltext{#1}\quad #2}}\par\endgroup}
+\newcommand{\tablefont}{\sffamily\sz{10}{15.8}\color{Body}\renewcommand{\arraystretch}{1.22}}
+\newcolumntype{J}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\citeitem}[5]{%
+  \par\begingroup\raggedright\sz{10.8}{15.1}%
+  \hangindent=.061\linewidth\hangafter=1%
+  \noindent\makebox[.061\linewidth][l]{\hypertarget{bib#1}{}\sffamily\bfseries\color{Teal}\sz{10}{12}[#1]}%
+  \textbf{#2} #3\ \textit{#4}\enspace
+  \href{https://doi.org/#5}{\sffamily\sz{9.1}{12}doi:\,#5}\par\endgroup}
+\begin{document}
+\bodyfont
+\pdfbookmark[1]{01 研究背景与问题定义}{sec01}
+{\sffamily\bfseries\color{Ink}\sz{23.2}{30}单细胞扰动响应预测中的评估参照与泛化能力\par}
+{\sffamily\bfseries\sz{15}{21}\color{Teal}高相关就能分清不同扰动吗？\par}
+\vspace{1pt}
+{\sffamily\sz{10.2}{15}\color{Muted}樊沛山\quad 2026018108\qquad 人工智能学院\enspace ·\enspace 智能科学与技术专业\hfill 2026 年 12 月\par}
+\vspace{4pt}
+\band{摘要}{在 Adamson 数据上，对每个新靶点给出同一份预测，以对照组为参照的平均 Pearson 相关系数仍达到 0.70。本文梳理 14 篇论文，聚焦同一细胞背景下未见单基因扰动的预测。两项研究分别对各自的预测更换评估参照，结果显示，共同变化可以抬高相关性，参照选择还可能改变模型排序。因此，应分别检验总体变化、扰动间的差异和响应幅度。}
+\vspace{8pt}
+
+{\sffamily\bfseries\sz{16.5}{21}\color{Ink}\textcolor{Teal}{01}\enspace 研究背景与问题定义\par}
+\sub{为什么要预测未见扰动}
+如果改变一个基因的活性，细胞中哪些基因的表达会随之变化？Perturb-seq 将扰动身份与单细胞转录组读数联系起来，提供了研究这一问题的数据基础。\refn{1} 可能的靶点、组合与细胞背景众多，实测数据只能覆盖其中一部分。准确区分候选扰动的响应，有助于理解基因功能，判断哪些调控关系值得深入研究。
+
+这里有一个容易忽略的区别。模型可能知道一组细胞受到扰动后通常会怎样变化，却不知道哪种变化属于哪个靶点。Systema 的评测中，一个完全忽略靶点身份的均值基线，在 Adamson 数据上甚至超过了几种深度模型。\refn{2} 这给出了检验评价指标的直接切入点。
+
+\sub{把预测对象与泛化任务分开}
+记细胞背景为 $c$，扰动为 $p$，单细胞表达向量为 $X$。完整的分布预测关心 $P(X\mid c,p)$。本文的核心证据考察其均值 $\mu_{c,p}=\mathbb{E}[X\mid c,p]$。两个细胞群即使均值相同，亚群比例或细胞间变异仍可能不同。下文将均值层面的结论限定在这个范围内。
+
+{\tablefont
+\begin{tabularx}{\linewidth}{@{}L{30mm}L{65mm}J@{}}
+\toprule
+\labeltext{测试时的未知量} & \labeltext{训练时可见的信息} & \labeltext{实际考查的能力}\\
+\midrule
+\boldtext{新扰动} & 同背景的对照和其他扰动的响应 & 外推到未测靶点，本文主线\\
+新组合 & 单项响应可见，两项一起的响应留出 & 组合已有信息，识别交互\\
+新背景 & 其他背景有同一扰动的响应 & 跨细胞类型或供体迁移\\
+\bottomrule
+\end{tabularx}\par}
+\smallnote{表 1\quad 三种常见任务的示例，依据 Wei 等与 Li 等的评测整理。\refn{3}\refn{4} 若同时留出背景和扰动，须另行注明。}
+
+\sub{调研范围与证据来源}
+本文以公开发表的基准评测为主，回溯数据与方法论文，核对原图和补充表中的数值。只比较同一评测内部的模型和指标，不重新训练模型或处理原始单细胞数据。检索与筛选过程见第 5 节。
+
+\newpage
+\chapterhead{02}{现有方法综述}{不同方法用什么信息推断新响应？}
+早期研究常从已知刺激出发，考查能否把一种细胞中的响应迁移到另一种细胞。随后，组合模型尝试复用单项信息，图模型和基础模型则为未测靶点提供表征。另一条路线直接研究细胞群分布的变化。理解这些进展时，先要问清楚模型能从训练集借用什么信息。
+
+\sub{从迁移已知响应到表示未测靶点}
+{\tablefont
+\begin{tabularx}{\linewidth}{@{}L{32mm}L{62mm}J@{}}
+\toprule
+\labeltext{路线与代表方法} & \labeltext{可用信息与预测机制} & \labeltext{优势及适用边界}\\
+\midrule
+潜空间平移\newline \boldtext{scGen}\refn{5} & 在潜空间估计已知刺激引起的平均位移，加到新细胞类型的对照表示上后解码。 & 能迁移共有响应。不同类型的响应方向若相反，平均位移可能抵消。\\[4pt]
+条件组合\newline \boldtext{CPA、chemCPA}\refn{6} & 将基础状态、扰动与协变量分开表示。chemCPA 进一步利用化学结构表示新化合物。 & 能重组已学条件。基础 CPA 的扰动字典无法直接表示全新的药物。\\[4pt]
+分布映射\newline \boldtext{CellOT}\refn{7} & 对给定扰动，从未配对的对照群和处理群学习最优传输映射。 & 描述异质性，但两组边缘分布不能唯一确定每个细胞的真实去向。\\[4pt]
+生物关系图\newline \boldtext{GEARS}\refn{8} & 借助共表达关系与基因功能相似性，为靶点及响应基因构造表示。 & 有机会外推到新靶点。关系图的覆盖和背景适用性影响可借用的信息。\\[4pt]
+预训练与微调\newline \boldtext{scGPT}\refn{9} & 利用大规模表达数据预训练，在扰动数据上微调，以对照表达和扰动标记预测响应。 & 可迁移已有表示。测试靶点留出时，模型仍可能用过其他扰动的监督信号。\\[4pt]
+多知识图迁移\newline \boldtext{TxPert}\refn{10} & 融合多个知识图谱，在潜空间把扰动表示关联到转录响应。 & 可比较跨背景迁移能力，但收益取决于基线可利用的背景信息。\\
+\bottomrule
+\end{tabularx}\par}
+\smallnote{表 2\quad 按主要信息来源组织的代表方法。不同路线可以组合，原论文的测试条件也各有侧重。}
+
+以 CPA 论文图 4G 的九个双药组合为例，保留 Panobinostat 的单药观测时，chemCPA 在差异表达基因上的中位 $R^2$ 为 0.85。进一步留出该药的单项观测后，数值降至 0.38。\refn{6} 同样写作“未见组合”，训练中能否看到单项响应就能改变任务难度。
+
+\sub{为什么必须保留简单基线}
+对照均值假设表达不变。训练扰动均值允许出现共同变化，但每次预测都一样。线性模型还能利用靶点特征区分扰动。给它和深度模型相同的输入信息，才更容易检验非线性结构带来的额外收益。只比较复杂模型，很难说清楚性能来自哪部分信息。\refn{2}\refn{11}
+
+一个例子来自 TxPert 的跨细胞系评测。在四个留出细胞系上，作者报告模型均优于通用基线。把比较对象换成借用最相近细胞系响应的基线后，模型只在其中两个细胞系领先。\refn{10} 这个例子说明比较对象的重要性。它属于跨背景任务，不能直接用来判断同一背景下的新靶点预测。
+
+\newpage
+\chapterhead{03}{关键挑战分析 · 评估原理}{同一批预测，为什么会有两种得分？}
+\sub{相对对照的变化中含有共同成分}
+固定细胞背景，记对照组的平均表达为 $c_0$，训练集中各扰动平均表达的等权平均为 $m$，测试扰动 $p$ 的实测与预测平均表达分别为 $y_p$ 和 $\hat y_p$。从对照出发的变化，可以用一个恒等式拆开。
+\[
+  y_p-c_0 =
+  \underbrace{(m-c_0)}_{\text{\sffamily 共同偏移}}+
+  \underbrace{(y_p-m)}_{\text{\sffamily 相对扰动中心的偏离}} .
+\]
+第一项对每个测试扰动都相同。若一组扰动集中在相关的生物过程中，细胞可能普遍出现相似的应激反应。样本选择和技术因素也可能造成共同偏移。\refn{2} 第二项强调这个扰动与训练集典型响应的差别，其中也包含估计噪声。这个代数分解本身无法确定偏移的生物学来源。
+
+\vspace{5pt}
+\noindent\resizebox{\linewidth}{!}{\diagram}\par
+\capline{图 1\quad 同样的终点，不同的起点}{左图从对照出发，两个向量近似同向。右图从训练扰动中心出发，两个方向更容易区分。虚线代表共同偏移。此图是对跨基因中心化后向量的二维示意，依据 Systema 图 4a 的概念绘制，不含实测坐标。\refn{2}}
+
+\sub{Pearson 相关系数究竟比较什么}
+对每个留出的扰动，先从预测和实测中减去同一参考表达向量 $r$，再沿基因维度 $g$ 计算相关系数，最后对测试扰动取平均。记单个扰动的分数为
+\[
+   s_p(r)=\operatorname{corr}_{g}\!\left(\hat y_{p,g}-r_g,\ y_{p,g}-r_g\right).
+\]
+Pearson 相关系数会从向量的每个分量中减去同一个标量均值，但这里的 $r_g$ 随基因变化。换参照仍会改变向量的方向。当共同偏移主导跨基因变化时，模型只要复现这一部分，$s_p(c_0)$ 就可能较高。取 $r=m$ 后，得分更强调剩余偏离的方向。
+
+\band{一个必要的限定}{如果某种共同反应本身就是关注对象，保留它有实际意义。若要分清不同靶点，还需要检查模型能否预测扰动之间的差异。}
+
+\newpage
+\chapterhead{03}{关键挑战分析 · 主要结果}{不看靶点身份，相关系数也能达到 0.70}
+\sub{固定预测结果，只改变评估参照}
+Systema 在十套数据上按扰动划分训练集与测试集，每次留出约四分之一的扰动，重复三次。本文选用聚焦未折叠蛋白反应的 Adamson 数据来观察共同响应。\refn{1}\refn{2}
+
+均值基线对所有测试靶点都输出训练集中受扰动细胞的平均表达。GEARS 和微调后的 scGPT 则能根据靶点改变预测。图 2 比较这三种方法在未见单基因扰动上的得分。
+
+\vspace{4pt}
+\noindent\resizebox{\linewidth}{!}{\scores}\par
+\capline{图 2\quad Adamson 数据上的平均 Pearson 相关系数}{据 Systema 图 1c 与图 4c 的 Adamson 栏重绘。\refn{2} 两列均用全部评估基因（$\Delta$），与仅取前 20 个差异基因的 $\Delta_{20}$ 区分。三次不同划分累计 63 个测试扰动条目，允许重复。数字沿用原图精度，仅比较均值。}
+
+\sub{均值基线为何领先}
+以对照为参照时，均值基线得到 0.70，超过 GEARS 的 0.65 与微调 scGPT 的 0.62。原文中，这一基线在十套数据的全基因对照差分相关指标上都排在首位。\refn{2} 它无需知道扰动名称也能拿到高分，说明该指标可以奖励许多扰动共有的模式。
+
+改用训练扰动中心后，均值基线的报告值为 0.00，两个模型分别为 0.13 与 0.16。这里改变的是评分时提出的问题，模型本身并未重新训练。这些数值也不足以证明两个模型之间的微小差距具有统计显著性。
+
+\sub{0.00 是报告值，还是数学上的必然？}
+设 $K$ 种训练扰动各有 $n_q$ 个细胞，均值为 $\mu_q$。基线 $b$ 按细胞等权，参照 $m$ 按扰动等权。\refn{2}
+\[
+  b = \frac{\sum_q n_q\mu_q}{\sum_q n_q},
+  \qquad m=\frac{1}{K}\sum_q\mu_q .
+\]
+图中 0.00 是原文报告值。若 $b=m$，预测差分的方差为零，相关系数无定义。Miller 等恰好采用这种定义，补表中 Dataset Mean 的 I14、I28 两格均标为短横线。\refn{12}
+
+\newpage
+\chapterhead{03}{关键挑战分析 · 跨研究核对}{换一个数据集，结论还成立吗？}
+\sub{两个数据集上出现了相同的排序变化}
+Miller 等在另一项研究中报告了两种参照下的逐模型得分。\refn{12} 表 3 选出一个线性基线及两种深度模型，比较同一行左右两列。保留 PRESAGE 这一行，能同时展示排序稳定的情形，避免读者误以为更换参照必然让所有模型交换位置。
+
+{\tablefont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+\labeltext{数据集} & \labeltext{方法} & \labeltext{对照参照} & \textcolor{Rust}{\bfseries 扰动中心参照}\\
+\midrule
+Replogle22 K562 & Linear   & $0.242\pm0.005$ & $0.079\pm0.005$\\
+$n=2{,}045$ & CellFlow & $0.133\pm0.005$ & $0.159\pm0.005$\\
+ & PRESAGE  & $0.296\pm0.006$ & $0.260\pm0.005$\\
+\midrule
+Nadig25 HepG2 & Linear   & $0.287\pm0.006$ & $0.080\pm0.006$\\
+$n=2{,}323$ & CellFlow & $0.144\pm0.006$ & $0.141\pm0.006$\\
+ & PRESAGE  & $0.315\pm0.006$ & $0.266\pm0.005$\\
+\bottomrule
+\end{tabular*}\par}
+\capline{表 3\quad 未见单基因扰动的 Pearson 差分相关}{摘自 Miller 等的\href{\resultsfile}{补充工作簿}，Results 工作表 H、I 列，第 4、10、16、18、24、30 行。\refn{12} 全评估基因，跨扰动均值 $\pm$ 标准误，$n$ 为扰动数。}
+
+以对照为参照，两个数据集上 Linear 的均值都高于 CellFlow。以扰动中心为参照，两次都是 CellFlow 更高。PRESAGE 在这三种方法中始终排第一。可见，模型间的相对优势对参照的敏感程度不同。表中数据仅用于描述同一评测内的排序，不与图 2 合并估计效应。
+
+\sub{如何理解关于深度模型的不同结论}
+\boldtext{先核对比较对象。} Ahlmann-Eltze 等在三套单基因扰动数据上考查了表达量最高的 1,000 个基因，主指标为预测均值和实测均值之间的欧氏距离。所测深度方法没有稳定超过简单基线。表现突出的线性模型还借用了另一套扰动数据学习表示。\refn{11} 因此，比较模型结构还需控制可用的训练信息。
+
+\boldtext{再核对指标能否识别已知信号。} Miller 等用均值预测作负对照。正对照将同一扰动的留出细胞均值与负对照逐基因混合，差异表达证据越强，越偏向留出细胞的读数。他们在 14 套数据上校准了 18 项指标，随后在其中四套数据上比较模型。若只有少数基因明显变化，全基因均方误差可能稀释信号。在部分加权指标上，早期深度模型也能超过无信息基线。\refn{12}
+
+\band{综合判断}{超过均值基线、超过使用靶点特征的线性模型、正确区分具体扰动，这三个主张各自需要证据。一个指标上的优势无法同时回答三个问题。}
+
+\newpage
+\chapterhead{04}{个人研究思考}{如果交换两个靶点的预测，分数会变吗？}
+想象有两种扰动，都会使一批应激相关基因上调，却在另一小组基因上产生不同响应。如果把模型给 A 和 B 的预测交换，原先的共同变化仍然存在。此时，评价方法能否发现两份答案放错了位置？这是我认为比单独追问相关系数有多高更直接的问题。
+
+\sub{从“预测得像”到“配对正确”}
+Systema 提出的质心准确度提供了一种检验。对扰动 A 的预测，逐一比较它到 A 的实测均值和到其他扰动实测均值的距离，统计前者更小的比例。原文图 5 显示，模型的平均成绩相对均值基线只略有改善，但微调 scGPT 能更好地识别部分功能相关的扰动。\refn{2} 这种局部能力很容易被一个总体均值掩盖。
+
+受此启发，我建议把相关系数本身也放到错配情形下考察。固定参照 $r$，用 $S_{pq}$ 表示扰动 $p$ 的预测与扰动 $q$ 的实测在减去 $r$ 后的跨基因相关。对一对扰动 A、B，定义
+\[
+   D_{AB}=\tfrac12\left[(S_{AA}+S_{BB})-(S_{AB}+S_{BA})\right].
+\]
+$D_{AB}>0$ 表示正确配对的平均得分更高。只要相关系数有定义，固定输出的模型就满足 $S_{AA}=S_{BA}$、$S_{BB}=S_{AB}$，从而 $D_{AB}=0$。即使相对对照的相关系数很高，这一结论仍然成立。该式是本文的分析建议，尚未在数据上验证。
+
+\sub{一个可以被推翻的假设}
+\band{研究假设}{当两种扰动具有相近的共同响应、各自的差异又能在重复测量中稳定出现时，使用训练扰动中心作参照，可能比使用对照组更容易发现模型把两个靶点预测反了。}
+要检验这项假设，可以在同一批公开预测上固定基因集、模型与测试划分，比较两种参照下正确配对与错配的分差。若在重复性良好的扰动对中，改用扰动中心仍未扩大正确配对的优势，或打乱标签也得到类似差异，就没有证据支持这项假设。共享靶点的扰动对彼此相关，不能把所有配对当作独立样本。
+
+\sub{配对正确仍然不够}
+若预测向量满足 $\hat y_p-r=2(y_p-r)$，且实测差分具有非零方差，相关系数为 1，预测幅度却放大了一倍。因此还应报告绝对误差或均方误差。若关注细胞亚群，则需另看分布或亚群比例。在 25 套数据的评测中，Li 等发现小效应扰动的预测表达与实测值更容易吻合，较强扰动的差分与差异基因指标则表现更好。\refn{4} 我会按效应强弱分别解读这些分数。
+
+\newpage
+\chapterhead{05}{Auto Research 使用总结与反思}{从检索结果到可以核对的结论}
+\sub{检索与筛选}
+我使用 Codex 进行文献检索、并行阅读与制图。初步阅读后，将主线收缩到未见单基因扰动的评价。2026 年 12 月 22 日，在 Europe PMC 使用下列三组题名或摘要词。组内取并集，组间取交集，首发日期限定为 2016 年 1 月 1 日至检索日。
+
+{\tablefont
+\begin{tabularx}{\linewidth}{@{}L{24mm}J@{}}
+\toprule
+\labeltext{主题} & “perturbation response prediction” 或 “perturbation effect prediction” 或 “perturbation prediction”\\
+\labeltext{测量场景} & “single-cell” 或 “Perturb-seq”\\
+\labeltext{评估} & benchmark* 或 baseline* 或 metric*\\
+\bottomrule
+\end{tabularx}\par}
+\smallnote{表 4\quad 检索字段为 TITLE\_ABS，日期字段为 FIRST\_PDATE。星号表示前缀匹配。数据库更新可能改变返回数量。}
+
+检索返回 80 条记录，其中 61 条标为预印本（PPR），19 条来自 PubMed（MED）。在后者中，选入以多方法比较、跨条件泛化或基线检验为核心的 5 篇评测研究。\refn{3}\refn{4}\refn{11}\refn{13}\refn{14} 其余 14 条主要涉及单个方法、其他任务或综述。再经论文题名、方法名和引文追溯补入 9 篇，包括原始数据论文、代表方法及两项与参照直接相关的评测。按 DOI 去重后共引用 14 篇。
+
+题名摘要检索没有直接命中 Systema 和 Miller 等的研究，说明依靠一条检索式会漏掉关键证据。补充检索带有选题偏好，本文也没有穷尽预印本或合并不同任务的效应量。
+
+\sub{自动化帮了什么，又在哪些地方容易出错}
+\boldtext{整理方法时，先记录测试集里缺什么。} 我让并行检索分别关注经典方法、近期评测与反例，再把方法和图注中的信息按任务对齐。scArchon 留出的是细胞类型等背景。\refn{13} Lee 和 Ryu 则发现，原代免疫细胞中已有响应的部分迁移优势，在新基因或新化合物任务上缺乏稳健支持。\refn{14} 两项研究都提醒我，跨任务的统一排名很容易掩盖任务差异。
+
+\boldtext{核对数字时，沿着结论回到原表。} Systema 的两种平均方式名称相近，若只读摘要，很容易把图中的 0.00 误当成数学恒等式。Miller 等正文将模型结果指向补表 2，网页却将装有结果的文件标为补表 1。我核对了工作簿中的数据集、行名与列名，才选取表 3 的数字。\refn{2}\refn{12}
+
+这次调研也暴露了自动摘要的一项局限。若只保留“深度学习能否胜过基线”这句话，模型能否利用靶点特征、研究如何定义基线等关键信息就会丢失。我在整理时把这些条件和结论写在一起，对无法确认的跨研究比较不作推断。
+
+\band{我的结论}{判断模型能否区分新扰动，单看相对对照的高相关远远不够。自动整理最有价值的地方，是让我能逐项对照同名指标的定义。今后再看到一个高分，我会先查固定输出能得多少分，再看模型能否把预测配回正确的扰动。}
+
+\newpage
+\pdfbookmark[1]{参考文献}{refs}
+{\sffamily\bfseries\sz{20}{25}\color{Ink}参考文献\par}
+\smallnote{按正文首次引用次序排列。点击 DOI 可查看原文。卷期年份与在线首发年份不同时，条目采用卷期年份。}
+\begingroup
+\setlength{\parskip}{10pt}
+\input{references.tex}
+\endgroup
+\label{lastpage}
+\end{document}

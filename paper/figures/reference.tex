@@ -1,0 +1,39 @@
+% Geometry is illustrative, in a plane of across-gene centred profiles.
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={inner sep=0pt,font=\sffamily\sz{10.5}{13},text=Ink},
+    vec/.style={line width=1.6pt,-{Stealth[length=3.1mm,width=2.35mm]},shorten >=4pt}]
+\path[use as bounding box] (0,0) rectangle (14.8,4.45);
+\foreach \shiftx/\tone/\wash/\entry/\caption in
+  {0/Teal/Mint/以对照为参照/两支箭指向相近的方向,
+   7.6/Rust/Cream/以训练扰动中心为参照/一支向上，一支向下}{
+  \begin{scope}[xshift=\shiftx cm]
+    \fill[\wash] (0,0) rectangle (7.2,4.45);
+    \node[font=\sffamily\bfseries\sz{11.5}{14},text=\tone] at (3.6,3.99) {\entry};
+    \coordinate (c) at (0.92,2.22);
+    \coordinate (p) at (4.78,2.22);
+    \coordinate (a) at (5.88,3.17);
+    \coordinate (b) at (5.88,1.27);
+    \draw[Muted,densely dashed,line width=.6pt] (c)--(p);
+    \ifdim\shiftx pt=0pt
+      \draw[vec,Teal] (c)--(a);
+      \draw[vec,Teal] (c)--(b);
+      \fill[Teal] (c) circle (3.3pt);
+      \fill[Muted] (p) circle (2.4pt);
+    \else
+      \draw[vec,Rust] (p)--(a);
+      \draw[vec,Rust] (p)--(b);
+      \fill[Muted] (c) circle (2.4pt);
+      \fill[Rust] (p) circle (3.3pt);
+    \fi
+    \fill[Ink] (a) circle (2.7pt) (b) circle (2.7pt);
+    \node[anchor=west,font=\sffamily\bfseries\sz{10}{12}] at (6.09,3.17) {扰动 A};
+    \node[anchor=west,font=\sffamily\bfseries\sz{10}{12}] at (6.09,1.27) {扰动 B};
+    \node[anchor=north,text=Muted,font=\sffamily\sz{9}{11}] at (0.92,1.94) {对照};
+    \ifdim\shiftx pt=0pt
+      \node[anchor=north,text=Muted,font=\sffamily\sz{9}{11}] at (4.78,2.04) {扰动中心};
+    \else
+      \node[anchor=north east,text=Muted,font=\sffamily\sz{9}{11}] at (4.88,1.98) {扰动中心};
+    \fi
+    \node[font=\sffamily\bfseries\sz{10.5}{13}] at (3.6,0.46) {\caption};
+  \end{scope}
+}
+\end{tikzpicture}%

@@ -1,0 +1,103 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\input{style.tex}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\hypersetup{pdftitle={单细胞扰动响应预测｜高相关就能分清不同扰动吗？},pdfauthor={樊沛山},pdfsubject={人工智能与科学研究 · 文献调研汇报}}
+% Work in centimetres from the top-left corner of the 16:9 beamer page.
+\newcommand{\startpage}{\begin{tikzpicture}[remember picture,overlay]
+  \begin{scope}[shift={(current page.north west)},x=1cm,y=-1cm,
+    every node/.style={inner sep=0pt,outer sep=0pt,anchor=west,text=Ink,font=\sffamily}]}
+\newcommand{\stoppage}{\end{scope}\end{tikzpicture}}
+\newcommand{\tagline}[2]{%
+  \node at (.76,.54) {\color{Teal}\bfseries\sz{8.6}{11} #1};
+  \node[anchor=east] at (15.24,.54) {\color{Muted}\sz{8.5}{10} 单细胞扰动响应预测\quad / \quad #2\enspace / \enspace 04};
+  \draw[Rule,line width=.55pt] (.76,.92)--(15.24,.92);}
+\newcommand{\ttl}[1]{\node at (.73,1.54) {\bfseries\sz{18.5}{22} #1};}
+\newcommand{\subttl}[1]{\node at (.77,2.29) {\color{Muted}\sz{10.5}{13} #1};}
+\newcommand{\sourcefoot}[1]{%
+  \draw[Rule,line width=.45pt] (.76,8.12)--(15.24,8.12);
+  \node at (.76,8.51) {\sz{7.6}{9}\color{Muted} #1};}
+\newcommand{\engine}[1]{\node at (.75,7.57) {\sz{11.4}{14}\bfseries #1};}
+\begin{document}
+
+% 第 1 页，约 20 秒
+% 如果改变一个基因的活性，细胞里其他基因的表达会怎样变化？我调研了十四篇论文，发现一件反直觉的事。
+% 有个模型对所有扰动都给出同一份预测，平均相关系数居然能达到零点七。
+\begin{frame}[plain]
+\startpage
+  \fill[Ink] (0,0) rectangle (16,9);
+  \node at (.83,.75) {\color{Soft}\bfseries\sz{9}{11}人工智能与科学研究\quad / \quad Auto Research 文献调研};
+  \node[anchor=east] at (15.17,.75) {\color{white}\sz{9}{11}AI4Bio\quad / \quad 01\enspace / \enspace 04};
+  \draw[white!24!Ink,line width=.5pt] (.83,1.22)--(15.17,1.22);
+  \node at (.83,2.53) {\color{Soft}\bfseries\sz{13}{16}单细胞扰动响应预测};
+  \node at (.77,3.89) {\color{white}\bfseries\sz{23}{27}高相关就能分清};
+  \node at (.77,5.10) {\color{white}\bfseries\sz{23}{27}不同扰动吗？};
+  \draw[white!28!Ink,line width=.6pt] (9.33,2.33)--(9.33,6.23);
+  \node[anchor=center] at (12.30,2.79) {\color{white}\sz{10.5}{13}对所有扰动给出相同预测};
+  \node[anchor=center] at (12.30,4.23) {\color{Soft}\bfseries\sz{45}{48}0.70};
+  \node[anchor=center] at (12.30,5.72) {\color{white}\sz{9.3}{12}Adamson 数据上的平均相关系数};
+  \node at (.83,6.29) {\color{white!88!Ink}\sz{10.2}{13}梳理 14 篇论文，重点比较两项评测};
+  \draw[white!24!Ink,line width=.5pt] (.83,7.08)--(15.17,7.08);
+  \node at (.83,7.69) {\color{white}\sz{10}{13}\bfseries 樊沛山\quad 2026018108};
+  \node at (.83,8.24) {\color{white!80!Ink}\sz{8.4}{10.5}人工智能学院\quad 智能科学与技术专业};
+  \node[anchor=east] at (15.17,8.24) {\color{white!80!Ink}\sz{7.7}{10}\href{\sysdoi}{数据出自 Systema，图 1c，参照为对照组}};
+\stoppage
+\end{frame}
+
+% 第 2 页，约 35 秒
+% 原因和我们从哪里开始算变化有关。请看左图，两个终点是两种扰动后的平均表达。
+% 从对照组出发，两支箭都向右。想象一下，两种扰动都引起了类似的应激反应，
+% 一个只知道这种共同变化的模型，也能得到不错的分数。
+% 再看右图。我们把起点移到训练扰动的中心，两个终点都没动，但这次一个偏上，一个偏下。
+\begin{frame}[plain]
+\startpage
+  \tagline{图 1\quad / \quad 比较两种评估方式}{02}
+  \ttl{同样两种响应，从哪里开始算变化？}
+  \subttl{A、B 代表两种扰动后的平均表达。把各训练扰动的平均表达等权平均，得到扰动中心。}
+  \node[anchor=center] at (8,4.92) {\resizebox{14.48cm}{!}{\diagram}};
+  \engine{如果模型只学到了共同变化，它给出的预测也可能与两种扰动都高度相关。}
+  \sourcefoot{概念示意，平面坐标不代表实测值。\quad 思路参考 \href{\sysdoi}{Viñas Torné 等，Systema，图 4a，Nature Biotechnology，2026。}}
+\stoppage
+\end{frame}
+
+% 第 3 页，约 40 秒
+% 这种差别在真实评测中有多大？我核对了 Systema 论文里同一批预测的两组分数。
+% 左边以对照组为参照，均值基线拿到零点七，排在两个深度模型前面。
+% 右边换成扰动中心，均值基线的得分接近零，两个模型仍然保留了一些信号。
+% 整个过程没有重新训练。两种评分关注的东西不同，模型排名也随之发生了变化。
+\begin{frame}[plain]
+\startpage
+  \tagline{图 2\quad / \quad 同一批预测，两种评分}{03}
+  \ttl{换个参照，均值基线的优势就消失了}
+  \subttl{Adamson 数据集\quad / \quad 未见单基因扰动\quad / \quad 全部评估基因上的平均 Pearson 相关系数}
+  \node[anchor=center] at (8,4.95) {\resizebox{14.48cm}{!}{\scores}};
+  \engine{均值基线对每种扰动给出同一答案。它能反映共同变化，却无法区分扰动。}
+  \sourcefoot{\href{\sysdoi}{Viñas Torné 等，Systema，图 1c、4c，选取三种方法。}三次划分的均值，保留原图两位小数。两列只改变评估参照。}
+\stoppage
+\end{frame}
+
+% 第 4 页，约 25 秒
+% 所以，仅凭高相关，很难判断模型能否区分不同扰动。读论文时，我会先看测试靶点有没有在训练中出现，
+% 再看给所有靶点同一个答案能得多少分。最后我想问，如果把两个靶点的预测对调，评分能发现吗？
+% 这个问题能更直接地检验模型有没有分清它们。
+\begin{frame}[plain]
+\startpage
+  \tagline{结论\quad / \quad 阅读模型分数的三个问题}{04}
+  \ttl{仅凭高相关，无法断定模型能区分不同扰动}
+  \foreach \yy/\num/\question/\answer in {
+    2.97/01/训练时见过什么？/按扰动划分测试集，检查模型能否预测新靶点。,
+    4.30/02/模型和谁比？/把所有扰动都预测成同一个均值，能得多少分？,
+    5.63/03/分数衡量什么？/分别看相对对照的变化、扰动间差异和幅度误差。}{
+    \node at (.80,\yy) {\sz{12}{14}\bfseries\color{Teal}\num};
+    \node at (1.75,\yy) {\sz{12.2}{15}\bfseries\question};
+    \node at (6.00,\yy) {\sz{10.6}{13}\answer};
+    \draw[Rule,line width=.45pt] (.79,\yy+.64)--(15.21,\yy+.64);
+  }
+  \node at (.79,7.19) {\color{Teal}\bfseries\sz{13}{16}要判断模型是否学到了扰动差异，还要看它能否把预测配回正确的扰动。};
+  \sourcefoot{综合依据\quad \href{\sysdoi}{Viñas Torné 等，Systema，图 5}\qquad \href{\milldoi}{Miller 等，Nature Biotechnology，2026，图 1–2。}}
+\stoppage
+\end{frame}
+\end{document}

@@ -1,0 +1,25 @@
+% Viñas Torné et al., Systema, Fig. 1c and 4c, Adamson, Delta (not Delta20).
+% Keep the comparison panels on the same nonnegative plotting interval.
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={inner sep=0pt,font=\sffamily\sz{10.5}{13},text=Ink}]
+\path[use as bounding box] (0,0) rectangle (14.8,4.36);
+\fill[Snow] (0,2.58) rectangle (14.8,3.43);
+\foreach \x/\tone/\entry in {2.80/Teal/以对照为参照,9.10/Rust/以训练扰动中心为参照}{
+  \begin{scope}[xshift=\x cm]
+    \node[font=\sffamily\bfseries\sz{11.5}{14},text=\tone] at (2.65,3.96) {\entry};
+    \foreach \v/\t in {0/0,1/0.2,2/0.4,3/0.6,4/0.8}{
+      \draw[Rule,line width=.45pt] (\v*1.325,0.55)--(\v*1.325,3.45);
+      \node[font=\sffamily\sz{9}{11},text=Muted,anchor=north] at (\v*1.325,.41) {\t};
+    }
+    \draw[Muted,line width=.65pt] (0,.55)--(0,3.45);
+  \end{scope}
+}
+\foreach \y/\entry/\valctrl/\valpert in
+  {3.00/均值基线/0.70/0.00,2.00/GEARS/0.65/0.13,1.00/scGPT（微调）/0.62/0.16}{
+  \node[anchor=west,font=\sffamily\bfseries\sz{10.5}{12}] at (0.10,\y) {\entry};
+  \ifdim\y pt>2.5pt \def\bgcol{Snow}\else \def\bgcol{white}\fi
+    \foreach \x/\tone/\v in {2.80/Teal/\valctrl,9.10/Rust/\valpert}{
+    \fill[\tone] (\x,\y-.17) rectangle (\x+\v*6.625,\y+.17);
+    \node[anchor=west,fill=\bgcol,inner sep=.7pt,text=\tone,font=\sffamily\bfseries\sz{12}{14}] at (\x+\v*6.625+.14,\y) {\v};
+  }
+}
+\end{tikzpicture}%

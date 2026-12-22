@@ -1,0 +1,30 @@
+% Shared type and colour system. Compile with XeLaTeX or Tectonic.
+\usepackage{fontspec,xeCJK,graphicx,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}
+% Prefer the separate Simplified Chinese OTF faces on systems with CJK collections.
+\IfFileExists{../build/fonts/NotoSansCJKsc-Regular.otf}{
+  \setCJKmainfont[Path=../build/fonts/,BoldFont=NotoSerifCJKsc-Bold.otf]{NotoSerifCJKsc-Regular.otf}
+  \setCJKsansfont[Path=../build/fonts/,BoldFont=NotoSansCJKsc-Bold.otf]{NotoSansCJKsc-Regular.otf}
+}{
+  \setCJKmainfont{Noto Serif CJK SC}
+  \setCJKsansfont{Noto Sans CJK SC}
+}
+\definecolor{Ink}{HTML}{102D3D}
+\definecolor{Body}{HTML}{223D49}
+\definecolor{Muted}{HTML}{506775}
+\definecolor{Rule}{HTML}{CEDDDC}
+\definecolor{Teal}{HTML}{006E66}
+\definecolor{Rust}{HTML}{B94425}
+\definecolor{Mint}{HTML}{EAF5F2}
+\definecolor{Cream}{HTML}{FCF0E8}
+\definecolor{Snow}{HTML}{F5F8F8}
+\definecolor{Soft}{HTML}{8BE4D2}
+\newcommand{\sz}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\sysdoi}{https://doi.org/10.1038/s41587-025-02777-8}
+\newcommand{\milldoi}{https://doi.org/10.1038/s41587-026-03307-w}
+\newcommand{\resultsfile}{https://static-content.springer.com/esm/art\%3A10.1038\%2Fs41587-026-03307-w/MediaObjects/41587_2026_3307_MOESM4_ESM.xlsx}
+\newcommand{\diagram}{\input{figures/reference.tex}}
+\newcommand{\scores}{\input{figures/scores.tex}}
